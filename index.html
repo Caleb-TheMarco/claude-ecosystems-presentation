@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude: Code vs CLI vs Desktop - Guia Completo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #e2e8f0;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 40px 0;
+            border-bottom: 2px solid #475569;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #60a5fa, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            color: #94a3b8;
+            margin-bottom: 5px;
+        }
+
+        .toc {
+            background: rgba(30, 41, 59, 0.8);
+            border-left: 4px solid #3b82f6;
+            padding: 20px;
+            margin: 30px 0;
+            border-radius: 8px;
+        }
+
+        .toc h3 {
+            margin-bottom: 15px;
+            color: #60a5fa;
+        }
+
+        .toc ul {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 10px;
+        }
+
+        .toc li {
+            padding: 8px;
+            background: rgba(59, 130, 246, 0.1);
+            border-radius: 4px;
+            border-left: 3px solid #3b82f6;
+            padding-left: 12px;
+        }
+
+        .toc a {
+            color: #60a5fa;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .toc a:hover {
+            text-decoration: underline;
+        }
+
+        section {
+            margin: 50px 0;
+            scroll-margin-top: 80px;
+        }
+
+        h2 {
+            font-size: 2em;
+            margin-bottom: 20px;
+            color: #60a5fa;
+            border-bottom: 2px solid #3b82f6;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            font-size: 1.3em;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            color: #93c5fd;
+        }
+
+        .card {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid #475569;
+            border-radius: 8px;
+            padding: 25px;
+            margin: 20px 0;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            background: rgba(30, 41, 59, 1);
+            border-color: #3b82f6;
+            transform: translateY(-2px);
+        }
+
+        .card-title {
+            font-size: 1.2em;
+            color: #60a5fa;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 25px 0;
+        }
+
+        .comparison-item {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(30, 41, 59, 0.5));
+            border: 1px solid #3b82f6;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .comparison-item h4 {
+            color: #60a5fa;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .comparison-item ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .comparison-item li {
+            padding: 6px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .comparison-item li:before {
+            content: "▸";
+            position: absolute;
+            left: 0;
+            color: #3b82f6;
+        }
+
+        .check {
+            color: #4ade80;
+            font-weight: bold;
+        }
+
+        .cross {
+            color: #f87171;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid #475569;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th {
+            background: rgba(59, 130, 246, 0.2);
+            color: #60a5fa;
+            padding: 15px;
+            text-align: left;
+            border-bottom: 2px solid #3b82f6;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #475569;
+        }
+
+        tr:hover {
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        .flowchart {
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid #475569;
+            border-radius: 8px;
+            padding: 25px;
+            margin: 25px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+            overflow-x: auto;
+        }
+
+        .flow-step {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+            color: #cbd5e1;
+        }
+
+        .flow-arrow {
+            color: #3b82f6;
+            margin: 0 15px;
+            font-weight: bold;
+        }
+
+        .step-box {
+            background: rgba(59, 130, 246, 0.15);
+            border: 1px solid #3b82f6;
+            padding: 10px 15px;
+            border-radius: 4px;
+            min-width: 150px;
+            text-align: center;
+        }
+
+        .highlight {
+            background: rgba(59, 130, 246, 0.2);
+            padding: 2px 6px;
+            border-radius: 3px;
+            color: #60a5fa;
+        }
+
+        .key-points {
+            background: rgba(16, 185, 129, 0.1);
+            border-left: 4px solid #10b981;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .key-points h4 {
+            color: #10b981;
+            margin-bottom: 10px;
+            font-size: 1.05em;
+        }
+
+        .key-points ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .key-points li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .key-points li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #10b981;
+            font-weight: bold;
+        }
+
+        .warning {
+            background: rgba(251, 146, 60, 0.1);
+            border-left: 4px solid #fb923c;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .warning h4 {
+            color: #fb923c;
+            margin-bottom: 10px;
+        }
+
+        code {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            color: #a3e635;
+        }
+
+        pre {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid #475569;
+            border-radius: 4px;
+            padding: 15px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-size: 0.9em;
+        }
+
+        pre code {
+            background: none;
+            padding: 0;
+            color: #a3e635;
+        }
+
+        .diagram {
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid #475569;
+            border-radius: 8px;
+            padding: 30px;
+            margin: 25px 0;
+            text-align: center;
+        }
+
+        .emoji {
+            font-size: 1.3em;
+            margin-right: 10px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 60px;
+            padding-top: 30px;
+            border-top: 2px solid #475569;
+            color: #64748b;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(59, 130, 246, 0.2);
+            border: 1px solid #3b82f6;
+            color: #60a5fa;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+
+        .os-support {
+            display: flex;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .os-badge {
+            background: rgba(100, 116, 139, 0.3);
+            border: 1px solid #64748b;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8em;
+            }
+
+            h2 {
+                font-size: 1.4em;
+            }
+
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                font-size: 0.9em;
+            }
+
+            td, th {
+                padding: 8px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚀 Claude Ecosystems</h1>
+            <p class="subtitle">Entendendo Code vs CLI vs Desktop</p>
+            <p class="subtitle" style="font-size: 0.95em; margin-top: 15px;">Um guia completo sobre processamento, tokens, lógica e organização</p>
+        </header>
+
+        <div class="toc">
+            <h3>📑 Índice</h3>
+            <ul>
+                <li><a href="#definicoes">1. Definições Fundamentais</a></li>
+                <li><a href="#comparacao">2. Comparação Completa</a></li>
+                <li><a href="#processamento">3. Processamento & Tokens</a></li>
+                <li><a href="#pesquisa">4. Meios de Pesquisa</a></li>
+                <li><a href="#organizacao">5. Organização & Estrutura</a></li>
+                <li><a href="#sistemas">6. Sistemas Operacionais</a></li>
+                <li><a href="#casos">7. Casos de Uso</a></li>
+                <li><a href="#memorizar">8. Pontos-Chave para Memorizar</a></li>
+            </ul>
+        </div>
+
+        <!-- SEÇÃO 1: DEFINIÇÕES -->
+        <section id="definicoes">
+            <h2>1️⃣ Definições Fundamentais</h2>
+
+            <div class="card">
+                <div class="card-title">🖥️ Claude Desktop</div>
+                <p><strong>O quê:</strong> Aplicação gráfica nativa do seu computador (como um app normal).</p>
+                <p style="margin-top: 10px;"><strong>Como acessa:</strong> Clica no ícone na área de trabalho ou menu.</p>
+                <p style="margin-top: 10px;"><strong>Onde roda:</strong> Seu computador (Mac, Windows, Linux).</p>
+                <p style="margin-top: 10px;"><strong>Interface:</strong> Botões, menus, cliques do mouse.</p>
+                <p style="margin-top: 10px;"><strong>Simplicidade:</strong> ⭐⭐⭐⭐⭐ (Mais fácil)</p>
+            </div>
+
+            <div class="card">
+                <div class="card-title">💻 Claude Code CLI</div>
+                <p><strong>O quê:</strong> Programa que você roda no terminal/linha de comando.</p>
+                <p style="margin-top: 10px;"><strong>Como acessa:</strong> Terminal aberto → digita: <code>claude "seu prompt"</code></p>
+                <p style="margin-top: 10px;"><strong>Onde roda:</strong> Seu computador (via terminal) ou servidor.</p>
+                <p style="margin-top: 10px;"><strong>Interface:</strong> Texto (linha de comando).</p>
+                <p style="margin-top: 10px;"><strong>Simplicidade:</strong> ⭐⭐⭐ (Médio — precisa terminal)</p>
+            </div>
+
+            <div class="card">
+                <div class="card-title">🌐 Claude.ai Web (Chat)</div>
+                <p><strong>O quê:</strong> Interface web no navegador (como usar ChatGPT).</p>
+                <p style="margin-top: 10px;"><strong>Como acessa:</strong> Abre: claude.ai</p>
+                <p style="margin-top: 10px;"><strong>Onde roda:</strong> Na cloud (Anthropic servers).</p>
+                <p style="margin-top: 10px;"><strong>Interface:</strong> Chat visual (onde você tá agora).</p>
+                <p style="margin-top: 10px;"><strong>Simplicidade:</strong> ⭐⭐⭐⭐⭐ (Mais fácil — não precisa instalar nada)</p>
+            </div>
+
+            <div class="key-points">
+                <h4>🎯 Pontos-Chave</h4>
+                <ul>
+                    <li><strong>Desktop:</strong> App local, gráfica, sem terminal</li>
+                    <li><strong>CLI:</strong> Programa terminal, automação, scripts</li>
+                    <li><strong>Web:</strong> Browser, cloud, mais fácil, mas sem persistência de context</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 2: COMPARAÇÃO COMPLETA -->
+        <section id="comparacao">
+            <h2>2️⃣ Comparação Completa</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Aspecto</th>
+                        <th>Desktop</th>
+                        <th>CLI</th>
+                        <th>Web</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Instalação</strong></td>
+                        <td>Baixa app (1-2 min)</td>
+                        <td>npm install (5-10 min)</td>
+                        <td>Nenhuma (0 min)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Requer Terminal</strong></td>
+                        <td>❌ Não</td>
+                        <td>✅ Sim</td>
+                        <td>❌ Não</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Interface</strong></td>
+                        <td>Gráfica (botões)</td>
+                        <td>Texto (comandos)</td>
+                        <td>Chat (navegador)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Skills</strong></td>
+                        <td>✅ Funciona</td>
+                        <td>✅ Funciona</td>
+                        <td>❌ Não existem</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Gráficos</strong></td>
+                        <td>✅ Interativos</td>
+                        <td>❌ Não (precisa gerar HTML)</td>
+                        <td>✅ Interativos</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Persistência de Context</strong></td>
+                        <td>✅ Sim (na sessão)</td>
+                        <td>❌ Não (cada comando é isolado)</td>
+                        <td>✅ Sim (acumula)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Automação/Scripts</strong></td>
+                        <td>❌ Não</td>
+                        <td>✅ Sim (bash, cron, etc)</td>
+                        <td>❌ Não</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Versionamento Git</strong></td>
+                        <td>✅ Suporta</td>
+                        <td>✅ Perfeito para isso</td>
+                        <td>❌ Difícil compartilhar</td>
+                    </tr>
+                    <tr>
+                        <td><strong>MCP Integrado</strong></td>
+                        <td>✅ HubSpot, MCP MR, etc</td>
+                        <td>✅ HubSpot, MCP MR, etc</td>
+                        <td>✅ HubSpot, MCP MR, etc</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Custo (API)</strong></td>
+                        <td>Pay-per-use ou Pro/Max</td>
+                        <td>Pay-per-use</td>
+                        <td>Pro/Max (chat.ai)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Melhor Para</strong></td>
+                        <td>Análise interativa</td>
+                        <td>Automação + batch</td>
+                        <td>Exploração rápida</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- SEÇÃO 3: PROCESSAMENTO & TOKENS -->
+        <section id="processamento">
+            <h2>3️⃣ Processamento & Consumo de Tokens</h2>
+
+            <h3>Como cada um processa uma mesma pergunta</h3>
+
+            <div class="card">
+                <div class="card-title">🖥️ Desktop — Fluxo de Processamento</div>
+                <div class="flowchart">
+                    <div class="flow-step">
+                        <div class="step-box">Seu Prompt</div>
+                        <div class="flow-arrow">→</div>
+                        <div class="step-box">Carrega CLAUDE.md</div>
+                    </div>
+                    <div class="flow-step">
+                        <div class="step-box">Carrega Skills</div>
+                        <div class="flow-arrow">→</div>
+                        <div class="step-box">Processa (pensa)</div>
+                    </div>
+                    <div class="flow-step">
+                        <div class="step-box">Chama MCP</div>
+                        <div class="flow-arrow">→</div>
+                        <div class="step-box">Recebe dados</div>
+                    </div>
+                    <div class="flow-step">
+                        <div class="step-box">Estrutura resposta</div>
+                        <div class="flow-arrow">→</div>
+                        <div class="step-box">Exibe + Gráficos</div>
+                    </div>
+                </div>
+                <p style="margin-top: 15px;"><strong>Tokens por pergunta:</strong> ~1.400 input + ~930 output = ~2.330 total</p>
+                <p><strong>Context persiste?</strong> ✅ Sim — próxima pergunta tem contexto anterior</p>
+            </div>
+
+            <div class="card">
+                <div class="card-title">💻 CLI — Fluxo de Processamento</div>
+                <div class="flowchart">
+                    <div class="flow-step">
+                        <div class="step-box">claude "prompt"</div>
+                        <div class="flow-arrow">→</div>
+                        <div class="step-box">Carrega CLAUDE.md</div>
+                    </div>
+                    <div class="flow-step">
+                        <div class="step-box">Escaneia skills</div>
+                        <div class="flow-arrow">→</div>
+                        <div class="step-box">Ativa relevantes</div>
+                    </div>
+                    <div class="flow-step">
+                        <div class="step-box">Processa (pensa)</div>
+                        <div class="flow-arrow">→</div>
+                        <div class="step-box">Chama MCP</div>
+                    </div>
+                    <div class="flow-step">
+                        <div class="step-box">Responde no terminal</div>
+                        <div class="flow-arrow">→</div>
+                        <div class="step-box">Encerra (contexto perdido)</div>
+                    </div>
+                </div>
+                <p style="margin-top: 15px;"><strong>Tokens por pergunta:</strong> ~1.400 input + ~930 output = ~2.330 total</p>
+                <p><strong>Context persiste?</strong> ❌ Não — próximo comando começa do zero</p>
+                <p style="margin-top: 10px;"><strong>Vantagem:</strong> Se rodar 5 comandos em batch, gasta ~11.650 tokens. Em Web acumularia ~32.500!</p>
+            </div>
+
+            <div class="card">
+                <div class="card-title">🌐 Web — Fluxo de Processamento</div>
+                <div class="flowchart">
+                    <div class="flow-step">
+                        <div class="step-box">Seu Prompt</div>
+                        <div class="flow-arrow">→</div>
+                        <div class="step-box">Carrega TODO histórico</div>
+                    </div>
+                    <div class="flow-step">
+                        <div class="step-box">~5.000 tokens só de contexto</div>
+                        <div class="flow-arrow">→</div>
+                        <div class="step-box">Processa (pensa)</div>
+                    </div>
+                    <div class="flow-step">
+                        <div class="step-box">Chama MCP</div>
+                        <div class="flow-arrow">→</div>
+                        <div class="step-box">Recebe dados</div>
+                    </div>
+                    <div class="flow-step">
+                        <div class="step-box">Estrutura resposta</div>
+                        <div class="flow-arrow">→</div>
+                        <div class="step-box">Exibe + Gráficos</div>
+                    </div>
+                    <div class="flow-step">
+                        <div class="step-box">Salva na memória</div>
+                        <div class="flow-arrow">→</div>
+                        <div class="step-box">Próxima pergunta acumula</div>
+                    </div>
+                </div>
+                <p style="margin-top: 15px;"><strong>Tokens por pergunta:</strong> ~5.250 input + ~1.100 output = ~6.350 total</p>
+                <p><strong>Context persiste?</strong> ✅ Sim — e cresce (~7.000, ~8.000...)</p>
+                <p style="margin-top: 10px;"><strong>Desvantagem:</strong> 5 perguntas = ~32.500 tokens (2.7x mais caro que CLI)</p>
+            </div>
+
+            <div class="warning">
+                <h4>⚠️ Economia de Tokens</h4>
+                <p><strong>CLI é melhor para batch:</strong> Se você tem 10 análises de fundos, use bash. Economiza ~70% vs web.</p>
+                <p style="margin-top: 10px;"><strong>Web é melhor para exploração:</strong> Se você quer conversar e iterar, use web. Context já carregado = mais rápido responder follow-ups.</p>
+                <p style="margin-top: 10px;"><strong>Desktop é o meio termo:</strong> Gráficos + eficiência, sem crescimento incontrolável de tokens.</p>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 4: MEIOS DE PESQUISA -->
+        <section id="pesquisa">
+            <h2>4️⃣ Meios de Pesquisa & Integração com MCP</h2>
+
+            <div class="comparison-grid">
+                <div class="comparison-item">
+                    <h4>🖥️ Desktop</h4>
+                    <ul>
+                        <li>✅ MCP nativo (HubSpot, MCP Mais Retorno)</li>
+                        <li>✅ Busca arquivos locais</li>
+                        <li>✅ Git integrado</li>
+                        <li>✅ Visualização em tempo real</li>
+                        <li>❌ Sem acesso a diretórios protegidos</li>
+                        <li>✅ Prompt caching automático</li>
+                    </ul>
+                </div>
+
+                <div class="comparison-item">
+                    <h4>💻 CLI</h4>
+                    <ul>
+                        <li>✅ MCP via configuração</li>
+                        <li>✅ Acesso total a arquivos (bash)</li>
+                        <li>✅ Git integrado (você controla)</li>
+                        <li>❌ Sem visualização (apenas texto/JSON)</li>
+                        <li>✅ Pode usar pipes e redirecionamento</li>
+                        <li>✅ Prompt caching por arquivo</li>
+                    </ul>
+                </div>
+
+                <div class="comparison-item">
+                    <h4>🌐 Web</h4>
+                    <ul>
+                        <li>✅ MCP nativo (HubSpot, MCP Mais Retorno)</li>
+                        <li>⚠️ Upload de arquivos (manual)</li>
+                        <li>❌ Sem Git nativo</li>
+                        <li>✅ Visualização em tempo real</li>
+                        <li>❌ Sem acesso a sistema de arquivos</li>
+                        <li>✅ Compartilhável (URL de conversa)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h3>Exemplo: Análise de Fundo com MCP</h3>
+
+            <div class="card">
+                <p><strong>Task:</strong> "Analisa JGP Crédito em MCP Mais Retorno"</p>
+                
+                <p style="margin-top: 15px;"><strong>Desktop:</strong></p>
+                <pre><code>/model sonnet
+/effort medium
+"Analisa JGP Crédito usando MCP Mais Retorno"
+→ Resposta com tabela + gráfico interativo</code></pre>
+
+                <p style="margin-top: 15px;"><strong>CLI:</strong></p>
+                <pre><code>claude --model sonnet --effort medium \
+  "Analisa JGP Crédito, retorna JSON"
+→ Resposta em JSON no terminal
+→ Você processa com Python/bash</code></pre>
+
+                <p style="margin-top: 15px;"><strong>Web:</strong></p>
+                <pre><code>Você digita: "Analisa JGP Crédito"
+→ Resposta com tabela + gráfico no chat
+→ Pode fazer follow-ups direto</code></pre>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 5: ORGANIZAÇÃO -->
+        <section id="organizacao">
+            <h2>5️⃣ Organização & Estrutura de Arquivos</h2>
+
+            <div class="card">
+                <div class="card-title">🖥️ Desktop</div>
+                <p><strong>Organização:</strong></p>
+                <pre><code>seu-projeto/
+├── CLAUDE.md                  (sempre lido)
+├── .claude/
+│   ├── skills/
+│   │   ├── analise-fundo.md
+│   │   ├── debencoes-estresse.md
+│   │   └── hubspot-sync.md
+├── dados/
+├── README.md
+└── .gitignore</code></pre>
+                <p style="margin-top: 15px;"><strong>Como Claude encontra:</strong> Abre projeto → automaticamente carrega CLAUDE.md + skills da pasta</p>
+                <p><strong>Ativação de skills:</strong> Automática (Claude decide quais são relevantes)</p>
+            </div>
+
+            <div class="card">
+                <div class="card-title">💻 CLI</div>
+                <p><strong>Organização:</strong></p>
+                <pre><code>seu-projeto/
+├── CLAUDE.md
+├── .claude/
+│   ├── skills/
+│   │   ├── analise-fundo.md
+│   │   └── debencoes-estresse.md
+│   ├── settings.json          (config do CLI)
+├── scripts/
+│   ├── analisa-fundo.sh
+│   └── sync-hubspot.sh
+└── reports/</code></pre>
+                <p style="margin-top: 15px;"><strong>Como Claude encontra:</strong> <code>cd seu-projeto && claude "..."</code> → lê CLAUDE.md + skills</p>
+                <p><strong>Ativação de skills:</strong> SkillActivation (carrega só as relevantes)</p>
+            </div>
+
+            <div class="card">
+                <div class="card-title">🌐 Web</div>
+                <p><strong>Organização:</strong> Sem estrutura de arquivos local (tudo em memória de sessão)</p>
+                <pre><code>Chat Session:
+├── Mensagem 1 (sua pergunta)
+├── Resposta 1 (Claude)
+├── Mensagem 2 (follow-up)
+├── Resposta 2 (Claude)
+└─ ... histórico cresce
+
+Salvo em: claude.ai/conversations/[ID]</code></pre>
+                <p style="margin-top: 15px;"><strong>Persistência:</strong> Cada conversa é isolada. Para novo projeto = nova conversa.</p>
+                <p><strong>Organização:</strong> Manual (você nomeia conversas)</p>
+            </div>
+
+            <div class="key-points">
+                <h4>🎯 Organização para Jive Mauá</h4>
+                <ul>
+                    <li><strong>Desktop:</strong> Cria pasta ~/jivemaua-analysis com CLAUDE.md + skills</li>
+                    <li><strong>CLI:</strong> Mesma pasta, adiciona scripts/ com bash automation</li>
+                    <li><strong>Web:</strong> Nomeia conversas como "JGP Crédito - Análise Março"</li>
+                    <li><strong>GitHub:</strong> Commita a pasta (Desktop + CLI), não a web</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 6: SISTEMAS OPERACIONAIS -->
+        <section id="sistemas">
+            <h2>6️⃣ Sistemas Operacionais & Requisitos</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tipo</th>
+                        <th>macOS</th>
+                        <th>Windows</th>
+                        <th>Linux</th>
+                        <th>Requisitos</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Desktop</strong></td>
+                        <td>✅ Sim</td>
+                        <td>✅ Sim</td>
+                        <td>✅ Sim</td>
+                        <td>2GB RAM, 500MB HD</td>
+                    </tr>
+                    <tr>
+                        <td><strong>CLI</strong></td>
+                        <td>✅ Sim (Terminal)</td>
+                        <td>⚠️ Git Bash ou WSL2</td>
+                        <td>✅ Sim (bash)</td>
+                        <td>Node.js 18+, 1GB RAM</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Web</strong></td>
+                        <td>✅ Sim (Safari)</td>
+                        <td>✅ Sim (Chrome/Edge)</td>
+                        <td>✅ Sim (Firefox)</td>
+                        <td>Navegador + internet</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>Setup por Sistema Operacional</h3>
+
+            <div class="comparison-grid">
+                <div class="comparison-item">
+                    <h4>🍎 macOS</h4>
+                    <ul>
+                        <li><strong>Desktop:</strong> Download + instala (.dmg)</li>
+                        <li><strong>CLI:</strong> <code>brew install node && npm install -g @anthropic-ai/claude-code</code></li>
+                        <li><strong>Terminal:</strong> Terminal.app nativo</li>
+                        <li>✅ Tudo funciona sem problemas</li>
+                    </ul>
+                </div>
+
+                <div class="comparison-item">
+                    <h4>🪟 Windows</h4>
+                    <ul>
+                        <li><strong>Desktop:</strong> Download + instala (.exe)</li>
+                        <li><strong>CLI:</strong> Git Bash (mais simples) ou WSL2 (mais poderoso)</li>
+                        <li><strong>Terminal:</strong> PowerShell, CMD, ou Git Bash</li>
+                        <li>⚠️ Recomenda-se Git Bash ou WSL2 para melhor experiência</li>
+                    </ul>
+                </div>
+
+                <div class="comparison-item">
+                    <h4>🐧 Linux</h4>
+                    <ul>
+                        <li><strong>Desktop:</strong> .AppImage ou snap</li>
+                        <li><strong>CLI:</strong> npm install (funciona perfeito)</li>
+                        <li><strong>Terminal:</strong> bash, zsh, fish, etc</li>
+                        <li>✅ Melhor suporte para automação</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="warning">
+                <h4>⚠️ Nota: Windows + CLI</h4>
+                <p>Se você usa Windows e quer CLI, tem 2 opções:</p>
+                <ul style="margin-left: 20px;">
+                    <li><strong>Git Bash:</strong> Mais leve, instala com Git (recomendado para começar)</li>
+                    <li><strong>WSL2:</strong> Mais completo, é um Linux real dentro do Windows (melhor a longo prazo)</li>
+                </ul>
+                <p style="margin-top: 10px;">Ambas funcionam — escolha Git Bash se quer rápido, WSL2 se quer profissional.</p>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 7: CASOS DE USO -->
+        <section id="casos">
+            <h2>7️⃣ Casos de Uso - Qual Escolher?</h2>
+
+            <h3>Cenário 1: Análise Exploratória de Fundos (Jive Mauá)</h3>
+            <div class="card">
+                <p><strong>Tarefa:</strong> "Quero entender por que o JGP Crédito caiu 2% em março"</p>
+                <p style="margin-top: 10px;"><strong>Melhor usar:</strong> <span class="highlight">Web (aqui) ou Desktop</span></p>
+                <ul style="margin-left: 20px; margin-top: 10px;">
+                    <li>✅ Precisa de gráficos interativos</li>
+                    <li>✅ Vai fazer follow-ups ("E qual debênture?" "E o que aconteceu em fevereiro?")</li>
+                    <li>✅ Quer visualizar dados enquanto explora</li>
+                    <li>❌ Não precisa de automação</li>
+                </ul>
+                <p style="margin-top: 15px; color: #10b981;"><strong>✓ Recomendação:</strong> Desktop (tem gráficos + context persiste sem crescer muito)</p>
+            </div>
+
+            <h3>Cenário 2: Análise em Batch de 50 Fundos</h3>
+            <div class="card">
+                <p><strong>Tarefa:</strong> "Gera relatório de rentabilidade para os 50 fundos do portfólio"</p>
+                <p style="margin-top: 10px;"><strong>Melhor usar:</strong> <span class="highlight">CLI (bash)</span></p>
+                <ul style="margin-left: 20px; margin-top: 10px;">
+                    <li>✅ Automação: rodar um script que pede todas as 50</li>
+                    <li>✅ Economia: CLI gasta ~2.330 × 50 = 116K tokens</li>
+                    <li>✅ vs Web: Web gastaria ~6.350 × 50 = 317K tokens (2.7x mais caro!)</li>
+                    <li>✅ Saída estruturada (JSON/CSV) para processar depois</li>
+                </ul>
+                <p style="margin-top: 15px; color: #10b981;"><strong>✓ Recomendação:</strong> CLI com script bash + output em JSON/CSV</p>
+            </div>
+
+            <h3>Cenário 3: Sincronizar Análises com HubSpot</h3>
+            <div class="card">
+                <p><strong>Tarefa:</strong> "Analisa fundo, depois loga o resultado em HubSpot automaticamente"</p>
+                <p style="margin-top: 10px;"><strong>Melhor usar:</strong> <span class="highlight">CLI com MCP</span></p>
+                <ul style="margin-left: 20px; margin-top: 10px;">
+                    <li>✅ CLI pode chamar MCP Mais Retorno + HubSpot em sequência</li>
+                    <li>✅ Pode rodar 24/7 via cron job</li>
+                    <li>✅ Integração com GitHub para versionamento</li>
+                    <li>❌ Web não suporta automação</li>
+                </ul>
+                <p style="margin-top: 15px; color: #10b981;"><strong>✓ Recomendação:</strong> CLI com script que (1) busca dados, (2) analisa, (3) atualiza HubSpot</p>
+            </div>
+
+            <h3>Cenário 4: Conversa Rápida (Você agora)</h3>
+            <div class="card">
+                <p><strong>Tarefa:</strong> "Rápido, qual foi a volatilidade do CDI em 2024?"</p>
+                <p style="margin-top: 10px;"><strong>Melhor usar:</strong> <span class="highlight">Web (aqui, onde você está)</span></p>
+                <ul style="margin-left: 20px; margin-top: 10px;">
+                    <li>✅ Sem instalação, já funciona</li>
+                    <li>✅ Resposta em segundos</li>
+                    <li>✅ Gráficos visualizáveis</li>
+                    <li>✅ Pode fazer follow-ups direto</li>
+                </ul>
+                <p style="margin-top: 15px; color: #10b981;"><strong>✓ Recomendação:</strong> Web/Desktop para exploração rápida</p>
+            </div>
+
+            <h3>Cenário 5: Desenvolvimento de Skills Novas</h3>
+            <div class="card">
+                <p><strong>Tarefa:</strong> "Estou criando uma skill nova para 'pesquisa-ativos-estresse'"</p>
+                <p style="margin-top: 10px;"><strong>Melhor usar:</strong> <span class="highlight">Desktop + GitHub</span></p>
+                <ul style="margin-left: 20px; margin-top: 10px;">
+                    <li>✅ Desktop testa a skill visualmente</li>
+                    <li>✅ Ve resultados em tempo real</li>
+                    <li>✅ Commit para GitHub quando tiver pronto</li>
+                    <li>✅ CLI depois roda a skill em automação</li>
+                </ul>
+                <p style="margin-top: 15px; color: #10b981;"><strong>✓ Recomendação:</strong> Desktop para design, CLI para deployment</p>
+            </div>
+
+            <table style="margin-top: 30px;">
+                <thead>
+                    <tr>
+                        <th>Caso de Uso</th>
+                        <th>Melhor Usar</th>
+                        <th>Razão</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Exploração interativa</td>
+                        <td>Desktop ou Web</td>
+                        <td>Gráficos + context</td>
+                    </tr>
+                    <tr>
+                        <td>Batch processing (100+)</td>
+                        <td>CLI</td>
+                        <td>Automação + economia</td>
+                    </tr>
+                    <tr>
+                        <td>Integração com sistemas</td>
+                        <td>CLI</td>
+                        <td>Scripts + automação</td>
+                    </tr>
+                    <tr>
+                        <td>Conversa rápida</td>
+                        <td>Web</td>
+                        <td>Zero setup</td>
+                    </tr>
+                    <tr>
+                        <td>Desenvolvimento de skills</td>
+                        <td>Desktop</td>
+                        <td>Visual feedback</td>
+                    </tr>
+                    <tr>
+                        <td>Versionamento Git</td>
+                        <td>Desktop + CLI</td>
+                        <td>Ambas suportam</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- SEÇÃO 8: MEMORIZAÇÃO -->
+        <section id="memorizar">
+            <h2>8️⃣ Pontos-Chave para Memorizar</h2>
+
+            <div class="card">
+                <div class="card-title">🧠 Os 7 Pilares Principais</div>
+                
+                <p style="margin-top: 15px;"><strong>1️⃣ Desktop = Local + Gráficos</strong></p>
+                <ul style="margin-left: 20px; margin-bottom: 15px;">
+                    <li>App gráfica, sem terminal, bonita, com gráficos</li>
+                    <li>Context persiste (em 1 sessão)</li>
+                    <li>Perfeito para análise exploratória</li>
+                </ul>
+
+                <p style="margin-top: 15px;"><strong>2️⃣ CLI = Automação + Bash</strong></p>
+                <ul style="margin-left: 20px; margin-bottom: 15px;">
+                    <li>Terminal + scripts, sem UI visual</li>
+                    <li>Context NÃO persiste (cada comando isolado)</li>
+                    <li>Perfeito para batch + automação 24/7</li>
+                </ul>
+
+                <p style="margin-top: 15px;"><strong>3️⃣ Web = Instantâneo, Zero Setup</strong></p>
+                <ul style="margin-left: 20px; margin-bottom: 15px;">
+                    <li>Chat no navegador, não precisa instalar nada</li>
+                    <li>Context acumula (cresce a cada pergunta)</li>
+                    <li>Perfeito para exploração rápida (você agora)</li>
+                </ul>
+
+                <p style="margin-top: 15px;"><strong>4️⃣ Tokens: CLI &lt; Desktop &lt; Web</strong></p>
+                <ul style="margin-left: 20px; margin-bottom: 15px;">
+                    <li>CLI: ~2.330 tokens/pergunta (reseta)</li>
+                    <li>Desktop: ~2.330 tokens/pergunta (persiste, mas não cresce muito)</li>
+                    <li>Web: ~6.350 tokens/pergunta (persiste + cresce)</li>
+                </ul>
+
+                <p style="margin-top: 15px;"><strong>5️⃣ Skills = Organização</strong></p>
+                <ul style="margin-left: 20px; margin-bottom: 15px;">
+                    <li>Desktop e CLI: .claude/skills/ (automática)</li>
+                    <li>Web: Não tem skills (tudo em chat)</li>
+                </ul>
+
+                <p style="margin-top: 15px;"><strong>6️⃣ MCP = Integração</strong></p>
+                <ul style="margin-left: 20px; margin-bottom: 15px;">
+                    <li>Desktop: ✅ HubSpot, MCP Mais Retorno (automático)</li>
+                    <li>CLI: ✅ HubSpot, MCP Mais Retorno (configurable)</li>
+                    <li>Web: ✅ HubSpot, MCP Mais Retorno (pré-integrado)</li>
+                </ul>
+
+                <p style="margin-top: 15px;"><strong>7️⃣ Persistência:</strong></p>
+                <ul style="margin-left: 20px; margin-bottom: 15px;">
+                    <li>Desktop: Sim (na sessão)</li>
+                    <li>CLI: Não (cada comando é novo)</li>
+                    <li>Web: Sim (acumula infinitamente)</li>
+                </ul>
+            </div>
+
+            <div class="key-points">
+                <h4>💡 Regra de Ouro</h4>
+                <ul>
+                    <li><strong>Exploração?</strong> → Desktop</li>
+                    <li><strong>Automação?</strong> → CLI</li>
+                    <li><strong>Rápido?</strong> → Web</li>
+                </ul>
+            </div>
+
+            <h3>Checklist para Explicar a Alguém</h3>
+
+            <div class="card">
+                <p><strong>Se alguém perguntar "Qual devo usar?", responda:</strong></p>
+                
+                <p style="margin-top: 15px;">✅ <strong>Desktop</strong> se:</p>
+                <ul style="margin-left: 20px; margin-bottom: 15px;">
+                    <li>Quer gráficos interativos</li>
+                    <li>Faz análise exploratória (muitos follow-ups)</li>
+                    <li>Não quer terminal</li>
+                </ul>
+
+                <p>✅ <strong>CLI</strong> se:</p>
+                <ul style="margin-left: 20px; margin-bottom: 15px;">
+                    <li>Quer rodar 100+ análises automaticamente</li>
+                    <li>Quer economizar ~70% de tokens</li>
+                    <li>Precisa integrar com outros sistemas</li>
+                    <li>Sabe usar terminal/bash</li>
+                </ul>
+
+                <p>✅ <strong>Web</strong> se:</p>
+                <ul style="margin-left: 20px; margin-bottom: 15px;">
+                    <li>Quer algo rápido, sem instalação</li>
+                    <li>Tá descobrindo Claude agora</li>
+                    <li>Quer conversa natural</li>
+                </ul>
+            </div>
+
+            <h3>Exemplo Prático: Você na Jive Mauá</h3>
+
+            <div class="card">
+                <p><strong>Seu Workflow Ideal:</strong></p>
+                <p style="margin-top: 15px;"><strong>Segunda-feira (Exploração):</strong></p>
+                <ul style="margin-left: 20px;">
+                    <li>Usa <span class="highlight">Desktop</span></li>
+                    <li>"Qual fundo teve melhor rentabilidade? Por quê?"</li>
+                    <li>Explora com follow-ups → vê gráficos</li>
+                    <li>Gasta ~10-15K tokens</li>
+                </ul>
+
+                <p style="margin-top: 15px;"><strong>Terça-feira (Batch Report):</strong></p>
+                <ul style="margin-left: 20px;">
+                    <li>Usa <span class="highlight">CLI</span> com script bash</li>
+                    <li>Loop: analisa 50 fundos do portfólio</li>
+                    <li>Gera relatório em HTML/CSV</li>
+                    <li>Gasta ~120K tokens (seria ~300K em web)</li>
+                </ul>
+
+                <p style="margin-top: 15px;"><strong>Quarta-feira (Rápido):</strong></p>
+                <ul style="margin-left: 20px;">
+                    <li>Usa <span class="highlight">Web</span> (aqui)</li>
+                    <li>"Quanto o CDI rendeu em março?"</li>
+                    <li>Resposta em segundos</li>
+                    <li>Gasta ~3K tokens</li>
+                </ul>
+
+                <p style="margin-top: 15px;"><strong>Quinta (Dev de Skills):</strong></p>
+                <ul style="margin-left: 20px;">
+                    <li>Usa <span class="highlight">Desktop</span></li>
+                    <li>Cria skill ".claude/skills/novo-indicador.md"</li>
+                    <li>Testa visual</li>
+                    <li>Commit para GitHub</li>
+                </ul>
+
+                <p style="margin-top: 15px;"><strong>Sexta (Automação):</strong></p>
+                <ul style="margin-left: 20px;">
+                    <li>Usa <span class="highlight">CLI</span> via cron</li>
+                    <li>Roda análises automaticamente todo dia às 8h</li>
+                    <li>Publica em HubSpot</li>
+                    <li>Zero esforço manual</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- RESUMO FINAL -->
+        <section>
+            <h2>🎓 Resumo Final</h2>
+
+            <div class="card">
+                <h3>Os 3 Ecossistemas Claude Explicados:</h3>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th colspan="2">Claude Desktop</th>
+                            <th colspan="2">Claude Code CLI</th>
+                            <th colspan="2">Claude Web</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="2">
+                                <strong>🖥️ Local App</strong><br>
+                                Interface gráfica bonita<br>
+                                Gráficos interativos<br>
+                                Context persiste (uma sessão)<br>
+                                Skills funcionam<br>
+                                Git integrado<br>
+                                ⭐⭐⭐⭐ Análise exploratória
+                            </td>
+                            <td colspan="2">
+                                <strong>💻 Terminal</strong><br>
+                                Linha de comando (texto)<br>
+                                Sem UI visual<br>
+                                Context NÃO persiste<br>
+                                Skills funcionam<br>
+                                Perfeito para automação<br>
+                                ⭐⭐⭐⭐ Batch + automação
+                            </td>
+                            <td colspan="2">
+                                <strong>🌐 Navegador</strong><br>
+                                Chat web (como ChatGPT)<br>
+                                Gráficos interativos<br>
+                                Context acumula<br>
+                                Skills não existem<br>
+                                Zero setup<br>
+                                ⭐⭐⭐⭐⭐ Exploração rápida
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <p style="margin-top: 30px; text-align: center; font-size: 1.1em; color: #60a5fa;">
+                    <strong>Regra de Ouro:</strong> Escolha baseado em propósito, não em preferência pessoal
+                </p>
+            </div>
+        </section>
+
+        <footer>
+            <p>📌 Criado para aprender e explicar os 3 ecossistemas Claude</p>
+            <p style="margin-top: 10px;">Versão 1.0 — Junho 2026</p>
+        </footer>
+    </div>
+
+    <script>
+        // Smooth scroll para links de índice
+        document.querySelectorAll('.toc a').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const target = document.querySelector(link.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
